@@ -1,0 +1,208 @@
+<%- layout("/layouts/boilerplate") %>
+
+<h3 class="text-center"><%= listing.title %></h3>
+
+<div class="card col-6 offset-3 show-card listing-card">
+
+    <img
+        src="<%= listing.image.url %>"
+        class="card-img-top"
+        alt="<%= listing.title %>"
+        style="height:20rem; object-fit:cover;"
+    >
+
+    <div class="card-body">
+
+        <i>owned by <%= listing.owner.username %></i>
+
+        <p><%= listing.description %></p>
+
+        <p>
+            <b>₹ <%= listing.price.toLocaleString("en-IN") %></b>
+        </p>
+
+        <p>
+            <%= listing.location %>, <%= listing.country %>
+        </p>
+
+
+        <!-- Edit and Delete only for Owner -->
+
+        <% if (currentUser && listing.owner._id.equals(currentUser._id)) { %>
+
+            <a
+                href="/listings/<%= listing._id %>/edit"
+                class="btn btn-dark"
+            >
+                Edit
+            </a>
+
+            <form
+                method="POST"
+                action="/listings/<%= listing._id %>?_method=DELETE"
+                class="mt-2"
+            >
+                <button
+                    class="btn btn-danger"
+                    type="submit"
+                >
+                    Delete
+                </button>
+            </form>
+
+        <% } %>
+
+    </div>
+
+
+    <!-- Review Section -->
+
+    <div class="card col-6 offset-3">
+
+        <hr>
+
+        <h4>Leave a Review</h4>
+
+        <form
+            action="/listings/<%= listing._id %>/reviews"
+            method="POST"
+            novalidate
+            class="needs-validation"
+        >
+
+            <!-- Rating -->
+
+            <div>
+
+                <label for="rating">
+                    <h5>Rating:</h5>
+                </label>
+
+                <select
+                    name="review[rating]"
+                    id="rating"
+                    required
+                >
+                    <option value="">Select Rating</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+
+                <div class="invalid-feedback">
+                    Please select a rating.
+                </div>
+
+            </div>
+
+            <br>
+
+
+            <!-- Comment -->
+
+            <div>
+
+                <label for="comment">
+                    <h5>Comment:</h5>
+                </label>
+
+                <textarea
+                    name="review[comment]"
+                    id="comment"
+                    rows="4"
+                    cols="50"
+                    class="form-control"
+                    required
+                ></textarea>
+
+                <div class="invalid-feedback">
+                    Please add some comments for review.
+                </div>
+
+            </div>
+
+            <br>
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+            >
+                Submit Review
+            </button>
+
+        </form>
+
+        <hr>
+
+
+        <!-- All Reviews -->
+
+        <h4>All Reviews</h4>
+
+        <% if (listing.reviews.length === 0) { %>
+
+            <p>No reviews yet.</p>
+
+        <% } %>
+
+
+        <% for (let review of listing.reviews) { %>
+
+            <div class="card col-8 ms-3 mb-3">
+
+                <div class="card-body">
+
+                    <!-- Reviewer Name -->
+
+                    <p>
+                        <b>Reviewed by:</b>
+                        <% if (review.author) { %>
+                            <%= review.author.username %>
+                        <% } else { %>
+                            User
+                        <% } %>
+                    </p>
+
+                    <!-- Rating -->
+
+                    <p>
+                        <b>Rating:</b>
+                        <%= review.rating %>&#11088;
+                    </p>
+
+                    <!-- Comment -->
+
+                    <p>
+                        <b>Comment:</b>
+                        <%= review.comment %>
+                    </p>
+
+                </div>
+
+
+                <!-- Delete Review -->
+
+                <form
+                    method="POST"
+                    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                    class="mb-2 ms-2"
+                >
+
+                    <button
+                        class="btn btn-danger"
+                        type="submit"
+                    >
+                        Delete Review
+                    </button>
+
+                </form>
+
+            </div>
+
+        <% } %>
+
+    </div>
+
+</div>
